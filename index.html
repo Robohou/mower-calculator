@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>割草机器人切割效率计算器 · 高对比尺寸图 V2.2</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#203047;--muted:#64748b;--blue:#205a9d;--border:#dce4ee;--green:#177c63}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+header{background:linear-gradient(110deg,#173a62,#266c9e);color:white;padding:25px max(22px,calc((100vw - 1420px)/2));}
+header h1{margin:0;font-size:24px}header p{opacity:.85;margin:5px 0 0}
+main{max-width:1460px;margin:22px auto;padding:0 18px}.layout{display:grid;grid-template-columns:390px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 2px 12px #1a355006}
+h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:17px 0 8px;color:#23557e;border-bottom:1px solid var(--border);padding-bottom:5px}
+.inputrow{display:grid;grid-template-columns:minmax(0,1fr) 105px 38px;gap:7px;align-items:center;margin:8px 0}
+.inputrow label{font-size:13px}.inputrow small{font-size:11px;color:var(--muted);display:block}.inputrow input{width:100%;border:1px solid #bdcbdc;border-radius:6px;padding:8px 6px;text-align:right;font:inherit;background:#fffbed}
+.inputrow input:focus{outline:2px solid #8ab9e9}.unit{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:7px;padding:9px 13px;background:#205a9d;color:white;cursor:pointer;font-weight:600}button.secondary{background:#e7eff7;color:#234f77}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:17px}
+.kpi{border:1px solid var(--border);border-radius:9px;padding:12px;background:#fbfdff}.kpi .name{font-size:12px;color:var(--muted)}.kpi strong{font-size:22px;color:#16578d;display:block;margin-top:4px}.kpi .sub{font-size:11px;color:var(--muted)}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12.5px}th{background:#e7f0f9;color:#1b4d7b;text-align:left;white-space:nowrap}td,th{border-bottom:1px solid #e4eaf2;padding:8px 9px}td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}td.formula{font-family:Consolas,monospace;color:#42627e;white-space:nowrap}tr:nth-child(even) td{background:#fafcff}
+.info{background:#f0f6fb;border-left:3px solid #3474a7;padding:10px 12px;color:#415b71;margin-top:12px;border-radius:4px;font-size:12px}
+.bad{background:#fff0f0;color:#a32222;padding:12px;border-radius:8px;display:none;margin:10px 0}
+svg{width:100%;height:auto;display:block} .legend{font-size:12px;color:var(--muted)}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}@media(max-width:580px){.summary{grid-template-columns:1fr 1fr}.kpi strong{font-size:18px}header h1{font-size:20px}.panel{padding:12px}}
+@media print{header,.actions{display:none}.layout{display:block}.panel{break-inside:avoid;margin-bottom:10px}body{background:white}main{margin:0}}
+
+/* v2: 固定标题 + 左右独立滚动区域 */
+html,body{height:100%;height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column;min-height:0}
+header{flex:0 0 auto;position:relative;z-index:10;box-shadow:0 3px 12px #0f345522}
+main{flex:1 1 auto;min-height:0;width:100%;max-width:1460px;margin:0 auto;padding:18px;overflow:hidden}
+.layout{height:100%;min-height:0;align-items:stretch;grid-template-columns:390px minmax(0,1fr)}
+.layout>aside{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+.layout>div{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:5px}
+.layout>aside::-webkit-scrollbar,.layout>div::-webkit-scrollbar{width:10px}
+.layout>aside::-webkit-scrollbar-thumb,.layout>div::-webkit-scrollbar-thumb{background:#aabfd2;border-radius:8px;border:2px solid #fff}
+.layout>aside::-webkit-scrollbar-track,.layout>div::-webkit-scrollbar-track{background:#f2f6fa}
+@media(max-width:1050px){
+ main{padding:12px}
+ .layout{grid-template-columns:minmax(260px,35%) minmax(0,1fr)}
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:690px){
+ header{padding:13px 16px}header h1{font-size:18px}header p{font-size:11px}
+ .layout{grid-template-columns:1fr;grid-template-rows:minmax(190px,40%) minmax(0,60%);gap:10px}
+ .layout>aside,.layout>div{height:100%;min-height:0}
+ .layout>div{padding-right:0}
+}
+@media print{
+ html,body{height:auto!important;overflow:visible!important;display:block!important}
+ main,.layout,.layout>aside,.layout>div{height:auto!important;max-height:none!important;overflow:visible!important;display:block!important}
+ main{padding:0!important}.layout>aside{margin-bottom:16px}
+}
+.panel+.panel{margin-top:14px} .inputrow label b{display:none} .kpi strong{font-size:clamp(16px,1.5vw,23px)}.kpi{padding:10px} .summary{margin-bottom:8px} .kpi:first-child{background:#e6f6ef}.kpi:first-child strong{color:#097455} #map{max-height:370px} .legend{line-height:1.85} .scroll td{white-space:nowrap} #test input{width:100%;background:#fffbed;border:1px solid #bdcbdc;padding:8px;border-radius:6px}#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;font-size:13px} @media print{.scroll{overflow:visible}table{font-size:10px}.panel{break-inside:auto}button{display:none}} #map{max-height:none;width:100%;height:auto}.viewport{overflow:auto;max-height:76vh;border-radius:9px;background:white;border:1px solid #cedce8;overscroll-behavior:contain}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:13px}.toolbar select{padding:6px;border:1px solid #becfde;border-radius:6px}.toolbar label{white-space:nowrap;font-weight:600}.toolbar input{vertical-align:middle}.actions button.active{background:#08765a}#zoomCanvas{width:min(100%,89vh);margin:auto;max-width:none} @media print{.viewport{max-height:none;overflow:visible}#zoomCanvas{width:100%!important}.toolbar select,.toolbar input{display:none}}.toolbar label{color:#193451;display:inline-flex;align-items:center;gap:5px;cursor:pointer}.toolbar i{display:inline-block;width:24px;border-top:4px solid var(--sw)}.toolbar input{margin:0;accent-color:#193451}.toolbar{gap:12px 16px}.legend{font-size:13px;color:#374e65}.viewport{margin:8px 0} @media print{.toolbar label{display:inline-flex}}</style></head><body>
+<header><h1>割草机器人 · 切割效率与回充计算器</h1><p>2027　/　EGMF B 型场地等比缩放　·　高对比尺寸图 V2.2　·　离线版</p></header>
+<main><div class="layout">
+<aside class="panel"><h2>输入参数 <span style="font-size:12px;color:#64748b;font-weight:normal">（黄色输入框可编辑）</span></h2><div class="actions"><button class="preset" onclick="area(2000)">2,000 ㎡</button><button class="preset" onclick="area(3000)">3,000 ㎡</button><button class="preset" onclick="area(4000)">4,000 ㎡</button><button class="preset" onclick="area(5000)">5,000 ㎡</button><button class="secondary" onclick="document.querySelector('#test').scrollIntoView()">现场实测 ↓</button></div><div id="inputs"></div>
+<div class="actions"><button onclick="resetValues()" class="secondary">恢复默认值</button><button onclick="exportCSV()">导出结果 CSV</button><button onclick="window.print()" class="secondary">打印 / 保存 PDF</button></div>
+<div class="info">所有计算在浏览器本地完成，不上传数据。参数会保存在当前浏览器的本地存储中（如浏览器允许）。</div></aside>
+<div>
+<section class="panel"><h2>全场作业估算</h2><div id="error" class="bad"></div><div id="out"></div></section>
+<section class="panel" id="test"><h2>现场实测记录</h2><p class="legend">填写本轮完整作业数据。工作时间扣除充电、往返桩及非作业暂停，保留绕行和掉头。耗电填各作业段电池端放电量之和，漏割面积包含边缘残草，重叠部分只计一次。</p><div id="fields"></div><p class="legend">残草宽度按各边界等距测点填写，多个读数用逗号或空格分开。外边界不含刚性墙，墙单独统计。更换面积后请重新录入。</p><div id="actual"></div><button class="secondary" onclick="clearTest()">清空实测</button></section>
+<section class="panel"><h2>计算口径与适用范围</h2>
+<p>参照 <a href="https://egmweb.p.blends.be/wp-content/uploads/EGMF_TF_RM-Performance_standard_ISSUED-PUBLIC-160407.pdf#page=5" target="_blank">EGMF RLM004-1.0/2016 §4.2 图 B</a>。按项目要求整体等比缩放，含墙长、圆弧、凹口、障碍物直径与位置。机器尺寸、速度和刀盘中心距保持不变。用于单轮工程比较，不能代替标准规定的持续测试。</p>
+<p>基准净面积 A₀ = 25×21.5 − 7×5 − (1−π/4)×5² − 2π×0.5² ≈ 495.56 ㎡。采用几何值消除标称 496 ㎡ 的取整误差。以左下为原点，软障碍物中心按凹角向右上 45°、距离 5 m 布置，硬障碍物按 (20, 5) m 布置。墙起点按图估为 (2, 0) m。</p>
+<p>残宽 g = max(0, 刀盘中心距 − 有效切宽/2)。外边界与墙使用同一中心距。外圈内缩 t 的周长 P(t) = P(0) − (6+π/2)t，凹口按直角折线近似。外沿残留面积为 0 至 g 的周长积分，障碍物残留按圆环计算。有效面积假设内部无漏割，扣除全部残留带，重复经过不累加。刀片直径仅作切宽校验。</p>
+<p>行距上限 = 有效切宽 − 重叠。沿边逐圈偏移，内部沿纵向往返，末行均摊间距。与障碍物安全圆相交时扣除直线弦长，加入短弧及停顿。掉头时间含换行，凹口和圆角处另估相邻行端高差。转场采用图示折线，含圈间衔接。掉头按半圆加行端高差绘制，半圆用时按单次掉头参数计算。转弯、绕行和转场不另增覆盖。沿边新增面积按各类沿边里程比例分摊，内部新增面积按直行里程分摊。</p>
+<p>分段耗电 Wh = 电压 × 电流 × 小时。示意桩设在左边界中点。回桩线从各段耗电断点出发，绕开凹口和障碍物，离桩沿原线返回。图示仅用于理解作业顺序，往返用时和耗电仍按输入的平均单程距离计算。首段满电，触发回充后扣除回桩电量，充至恢复 SOC 后扣除离桩电量。总历时含末次回桩，不含最终补满。恒流充电，忽略降流与损耗。页面仅在本机计算，实测请及时导出 CSV 留存。</p></section></div></div></main>
+<script>
+"use strict";
+const groups=[
+["草坪与切割",[
+["A","目标净草坪面积",2000,"㎡"],["Db","刀片直径",0.23,"m"],["b","实际有效切割宽度",0.20,"m"],["o","相邻路径重叠宽度",0.07,"m"],["k","外沿切割圈数",2,"圈"],["ko","每个障碍物沿边圈数",1,"圈"]]],
+["沿边 · 刀盘中心至边界距离",[
+["e","外边界（含刚性墙）",150,"mm"],["f","软障碍物",230,"mm"],["h","硬障碍物",180,"mm"]]],
+["分段速度与电流",[
+["ve","沿边速度",0.35,"m/s"],["Ie","沿边电流（含行走）",3,"A"],["va","绕行与转场速度",0.3,"m/s"],["Ia","绕行与转场电流（含行走）",3,"A"],["It","掉头电流（含行走）",3,"A"],["delay","单次避障附加停顿",1,"s"]]],
+["运动参数",[
+["v","直线切割速度",0.6,"m/s"],["tau","单次掉头时间",6,"s"],["d","平均充电桩单程距离",50,"m"],["u","回桩/离桩速度",0.5,"m/s"]]],
+["电池与充电",[
+["U","电池电压",36,"V"],["C","电池容量",7,"Ah"],["Im","弓字直行电流（含行走）",3,"A"],["Ir","回桩/离桩电流",0.8,"A"],["socLow","触发回充SOC",15,"%"],["socHigh","恢复作业SOC",85,"%"],["Ic","充电器输出电流",5,"A"]]]
+];
+const all=groups.flatMap(g=>g[1]),defaults=Object.fromEntries(all.map(x=>[x[0],x[2]]));
+const fmt=(x,n=2)=>Number.isFinite(x)?x.toLocaleString("zh-CN",{minimumFractionDigits:n,maximumFractionDigits:n}):"—";
+const num=x=>Number(x);
+function buildInputs(){
+ const wrap=document.getElementById("inputs");wrap.innerHTML="";
+ for(const [group,arr] of groups){
+  const h=document.createElement("h3");h.textContent=group;wrap.appendChild(h);
+  for(const [id,label,val,unit] of arr){
+   const d=document.createElement("div");d.className="inputrow";
+   const l=document.createElement("label");l.htmlFor="p_"+id;l.innerHTML="<b>"+id+"</b>"+label;
+   const input=document.createElement("input");input.id="p_"+id;input.type="number";input.required=true;input.min=0;input.step="any";input.value=val;
+   try{const saved=JSON.parse(localStorage.getItem("field27_v22")||"{}");if(saved[id]!==undefined)input.value=saved[id]}catch(e){}
+   input.addEventListener("input",calculate);
+   const u=document.createElement("span");u.className="unit";u.textContent=unit;
+   d.append(l,input,u);wrap.appendChild(d);
+  }
+ }
+}
+function resetValues(){for(const [id,v] of Object.entries(defaults))document.getElementById("p_"+id).value=v;calculate()}
+function getParams(){return Object.fromEntries(all.map(([id])=>[id,num(document.getElementById("p_"+id).value)]))}
+const $=id=>document.getElementById(id),pi=Math.PI,F=(x,n=2)=>x.toFixed(n),table=(h,rows)=>'<div class="scroll"><table><thead><tr>'+h.split('|').map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+let data=[],record=[],base=null,last;
+function area(x){$('p_A').value=x;calculate()}
+function calculate(){
+let p=getParams(),{A,b,o,k,ko,e,f,h,Db,v,tau,d,u,U,C,Im,Ir,Ic,socHigh,socLow,ve,Ie,va,Ia,It,delay}=p;
+document.querySelectorAll('.preset').forEach(el=>el.classList.toggle('active',parseFloat(el.textContent.replace(',',''))===A));data=[];base=null;$('out').innerHTML='';$('error').style.display='none';$('actual').innerHTML='';
+function fail(m){$('error').style.display='block';$('error').textContent=m}
+if(all.some(([id])=>!$('p_'+id).validity.valid)||![A,b,v,u,U,C,Ic,ve,va,Im,Ie,Ia,It,tau].every(x=>x>0)||b>Db||b<=o||![k,ko].every(x=>Number.isInteger(x)&&x>=1&&x<=100))return fail('请补全非负参数。速度、作业电流、时间和容量须为正，重叠 < 有效切宽 ≤ 刀径，圈数为 1–100 的整数。')
+let trip=d/u/3600,q=trip*Ir,lo=C*socLow/100,hi=C*socHigh/100,cap=hi-lo-q;
+if(hi>C||lo<q||cap<=0)return fail('请检查回充阈值及往返用电，确保有电返桩和恢复作业。')
+let z=Math.sqrt(A/(25*21.5-35-(1-pi/4)*25-pi/2)),L=25*z,H=21.5*z,R=5*z,r=z/2,X=8*z,Y=15*z,s=b-o,P=2*(L+H)+pi*R/2,B=6+pi/2,strip=t=>P*t-B*t*t/2;
+let [g,j,l]=[e,f,h].map(x=>Math.max(0,x/1000-b/2)),D=g+b+(k-1)*s,T=D-o+b/2;
+let obs=[[X+R/Math.SQRT2,R+R/Math.SQRT2,j,'#ffb000'],[20*z,R,l,'#28394c']];
+let n=Math.ceil((L-2*T)/s)+1;
+if(!Number.isFinite(n)||n>15000||n<2||T>=R||obs.some(([x,y,a])=>r+a+b/2+ko*s+T>=Math.min(x-Y>0?x-Y:x-X,y,y>R?y-R:R,L-x)))return fail('场地过小、偏距过大或路径过密。请调整面积、沿边圈数、中心距或切宽。')
+let boldLines='',paths='',arc='',lines='',shift=0,dist=0,det=0,count=0,prev;
+const outline=t=>'M'+t+' '+t+'H'+(X-t)+'V'+(R+t)+'H'+(Y+t)+'V'+t+'H'+(L-t)+'V'+(H-R)+'A'+(R-t)+' '+(R-t)+' 0 0 1 '+(L-R)+' '+(H-t)+'H'+t+'Z';
+let edge=0,eff=A-strip(g),outer=strip(D)-strip(g),cov=outer;
+for(let i=0;i<k;i++){let t=g+b/2+i*s;edge+=P-B*t;paths+='<path d="'+outline(t)+'" />'}
+let rings=obs.map(([x,y,a,color])=>{
+let w=r+a,rr=w+b/2,loss=pi*(w*w-r*r),add=pi*((w+b+(ko-1)*s)**2-w*w);eff-=loss;cov+=add;
+paths+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="none"/>';
+for(let i=0;i<ko;i++)paths+='<circle cx="'+x+'" cy="'+y+'" r="'+(rr+i*s)+'" stroke="#00764c"/>';
+return [2*pi*ko*(rr+(ko-1)*s/2),add,loss,rr+ko*s]})
+let [x1,y1]=obs[0],[x2,y2]=obs[1],w1=rings[0][3]-s,w2=rings[1][3]-s;
+let curve=(x,y,w,start,angle)=>f=>[x+w*Math.cos(start+angle*f),y+w*Math.sin(start+angle*f)];
+let steps=[],turns='',links='',transfer=0,pt=a=>a.join(' '),len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function move(a,b,time,I,added=0,fn=null){
+if(time>0)steps.push([time/3600,time*I/3600,added,fn||((t)=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])])}
+function link(...points){
+links+='M'+points.map(pt).join('L');
+for(let i=1;i<points.length;i++){let m=len(points[i-1],points[i]);transfer+=m;move(points[i-1],points[i],m/va,Ia)}}
+for(let i=0;i<k;i++){
+let t=g+b/2+i*s,poly=[[x1,R+t],[Y+t,R+t],[Y+t,t],[L-t,t],[L-t,H-R],[L-R,H-t],[t,H-t],[t,t],[X-t,t],[X-t,R+t],[x1,R+t]];
+if(i)link([x1,R+t-s],poly[0]);
+poly.slice(1).forEach((end,m)=>{let a=poly[m],d=m===4?(R-t)*pi/2:len(a,end);move(a,end,d/ve,Ie,outer*d/edge,m===4?curve(L-R,H-R,R-t,0,pi/2):null)})}
+let first=w1-(ko-1)*s,second=w2-(ko-1)*s;
+link([x1,R+g+b/2+(k-1)*s],[x1,y1-first])
+function ring(m,rad,sign){
+let [x,y]=obs[m];
+for(let i=0;i<ko;i++){
+let w=rad+s*i;if(i)link([x,y+sign*(w-s)],[x,y+sign*w])
+move(null,null,2*pi*w/ve,Ie,rings[m][1]*2*pi*w/rings[m][0],curve(x,y,w,sign*pi/2,2*pi))}}
+ring(0,first,-1)
+link([x1,y1-w1],[x2,y1-w1],[x2,y2+second])
+ring(1,second,1)
+link([x2,y2+w2],[x2,y1+w1+s],[T,y1+w1+s],[T,T])
+let delta=(L-2*T)/(n-1),straight=[];
+for(let i=0;i<n;i++){
+let x=T+i*delta,a=x>X-T&&x<Y+T?R+T:T,c=x>L-R?H-R+Math.sqrt(Math.max(0,(R-T)**2-(x-L+R)**2)):H-T;
+if(i){
+let top=i%2===1,now=top?c:a,diff=Math.abs(now-prev),level=top?Math.min(prev,now):Math.max(prev,now),old=x-delta;
+shift+=diff;
+turns+='M'+old+' '+prev+'V'+level+'A'+delta/2+' '+delta/2+' 0 0 '+(top?0:1)+' '+x+' '+level+'V'+now;
+move([old,prev],[old,level],Math.abs(prev-level)/va,It);
+move(null,null,tau,It,0,curve(x-delta/2,level,delta/2,pi,top?-pi:pi));
+move([x,level],[x,now],Math.abs(now-level)/va,It)}
+prev=i%2?a:c;
+let parts=[];
+function line(y,end){if(end<=y)return;if(i%10===0)boldLines+='M'+x+' '+y+'V'+end;lines+='M'+x+' '+y+'V'+end;dist+=end-y;parts.push([y,end])}
+obs.forEach(([cx,cy],m)=>{let dx=x-cx,w=rings[m][3];if(Math.abs(dx)>=w)return;
+let dy=Math.sqrt(w*w-dx*dx),angle=2*Math.acos(Math.abs(dx)/w);count++;det+=w*angle;
+line(a,cy-dy);parts.push([cy-dy,cy+dy,w*angle,curve(cx,cy,w,Math.atan2(-dy,dx),dx>=0?angle:-angle)]);
+arc+='M'+x+' '+(cy-dy)+'A'+w+' '+w+' 0 0 '+(dx>=0?1:0)+' '+x+' '+(cy+dy);a=cy+dy})
+line(a,c);
+if(i%2)parts.reverse();
+for(let [low,high,m,fn] of parts){
+let p=[x,i%2?high:low],q=[x,i%2?low:high];
+if(fn){move(p,p,delay,Ia);move(p,q,m/va,Ia,0,i%2?t=>fn(1-t):fn)}
+else{move(p,q,(high-low)/v,Im);straight.push(steps.at(-1))}}}
+straight.forEach(a=>a[2]=(eff-cov)*a[0]*3600*v/dist)
+let stages=[],work=0,energy=0;
+function add(label,length,hours,current,extra,num){stages.push([label,length,hours,current,extra,num]);work+=hours;energy+=hours*current}
+add('外边界沿边（含墙）',edge,edge/ve/3600,Ie,outer,k+' 圈')
+rings.forEach(([len,a],i)=>add((i?'硬':'软')+'障碍物沿边',len,len/ve/3600,Ie,a,ko+' 圈'))
+add('转场及圈间衔接',transfer,transfer/va/3600,Ia,0,(3+k-1+2*(ko-1))+' 次')
+add('内部弓字直行',dist,dist/v/3600,Im,eff-cov,n+' 行')
+add('避障绕行',(det),(det/va+delay*count)/3600,Ia,0,count+' 次')
+add('掉头换行',shift+pi*(L-2*T)/2,((n-1)*tau+shift/va)/3600,It,0,(n-1)+' 次')
+let charges=Math.max(0,Math.ceil((energy-C+lo)/cap-1e-10)),charge=(hi-lo+q)/Ic,travel=(2*charges+1)*trip,total=work+travel+charges*charge;
+if(!Number.isFinite(total)||charges>3000||eff<cov)return fail('参数超出计算范围，请检查电池、场地与沿边设置。')
+let cycles=[],elapsed=0,used=0;
+const dock=[0,H/2],nodes=[dock,[X-T,R+T],[Y+T,R+T]];
+for(let [x,y] of obs)for(let dx of [-1,1])for(let dy of [-1,1])nodes.push([x+dx*(r+.04*z),y+dy*(r+.04*z)])
+function clear(a,b){
+let dx=b[0]-a[0],dy=b[1]-a[1];
+for(let [x,y] of obs){
+let t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));
+if(Math.hypot(a[0]+t*dx-x,a[1]+t*dy-y)<r+.001*z)return false}
+let t1=(X-a[0])/dx,t2=(Y-a[0])/dx;
+if(!dx)return a[0]<=X||a[0]>=Y||Math.min(a[1],b[1])>=R;
+let start=Math.max(0,Math.min(t1,t2)),end=Math.min(1,Math.max(t1,t2));
+return start>=end||a[1]+dy*(dy>0?start:end)>=R}
+function home(p){
+let points=[...nodes,p],cost=points.map(()=>Infinity),back=[],seen=new Set();cost[0]=0;
+while(true){let m=-1;cost.forEach((v,i)=>{if(!seen.has(i)&&v<(m<0?Infinity:cost[m]))m=i});
+if(m<0||m===nodes.length)break;seen.add(m);
+points.forEach((q,i)=>{let c=cost[m]+len(points[m],q);if(c<cost[i]&&clear(points[m],q)){back[i]=m;cost[i]=c}})}
+let route=[p],i=nodes.length;while(i&&back[i]!=null){i=back[i];route.push(points[i])}
+return i?null:route}
+let idx=0,fraction=0,returns='',options='',endPoint;
+for(let i=0;i<=charges;i++){
+let budget=Math.min(i?cap:C-lo,energy-used),qleft=budget,t=0,ar=0;
+while(idx<steps.length&&qleft>1e-12){
+let a=steps[idx],f=Math.min(1-fraction,qleft/a[1]);t+=a[0]*f;ar+=a[2]*f;qleft-=a[1]*f;fraction+=f;endPoint=a[3](fraction);
+if(fraction>=1-1e-12){fraction=0;idx++}}
+if(i===charges)endPoint=steps.at(-1)[3](1);
+let way=home(endPoint);
+if(!way)return fail('回桩起点过于靠近障碍物，请增加沿边中心距。');
+let title=i===charges?'完工回桩':'第 '+(i+1)+' 次回充',color=i===charges?'#101b30':'#d50027';
+let rd='M'+way.map(pt).join('L'),dash=i===charges?'':'stroke-dasharray="'+.38*z+' '+.18*z+'"';
+returns+='<g class="layer-'+(i===charges?'finished':'charging')+'"><g class="run" data-i="'+i+'" stroke="'+color+'"><title>'+title+'</title><path d="'+rd+'" stroke="white" stroke-width="'+.183*z+'" '+dash+'/><path d="'+rd+'" '+dash+' stroke-width="'+.104*z+'"/><circle cx="'+endPoint[0]+'" cy="'+endPoint[1]+'" r="'+.152*z+'" fill="'+color+'" stroke="white" stroke-width="'+.05*z+'"/></g></g>';
+options+='<option value="'+i+'">'+title+'</option>';
+elapsed+=t;used+=budget;cycles.push([i+1,F(t*60),F(elapsed*60),F(ar),F(budget*U),i<charges?F(charge*60):'完工回桩',endPoint.map(x=>F(x)).join(' / ')])}
+let rows=stages.map(([name,len,t,I,a,num])=>[name,num,F(len),F(t*60),F(t/work*100,1),F(t*I*U),F(a)])
+rows.push(['合计','—',F(stages.reduce((v,a)=>v+a[1],0)),F(work*60),'100',F(energy*U),F(eff)])
+let widths=[['外边界（含墙）',F(P),F(g*1000,1),F(strip(g))],['软障碍物',F(pi*z),F(j*1000,1),F(rings[0][2])],['硬障碍物',F(pi*z),F(l*1000,1),F(rings[1][2])]]
+let avg=(P*g+pi*z*(j+l))/(P+2*pi*z)*1000;
+let stats=[['目标净草坪面积',A,'㎡'],['线性倍率 √(A/A₀)',F(z,6),'×'],['横向 b / 纵向 a',F(L)+' / '+F(H),'m'],['凹口宽 / 深',F(7*z)+' / '+F(R),'m'],['右上圆角半径',F(R),'m'],['障碍物直径 / 墙长',F(z)+' / '+F(3*z),'m'],['实际行距',F((L-2*T)/(n-1)*1000,2),'mm'],['残宽加权均值',F(avg,1),'mm'],['有效覆盖率',F(eff/A*100),'%'],['工作效率 / 含回充效率',F(eff/work)+' / '+F(eff/total),'㎡/h'],['单位有效面积能耗',F(energy*U/eff,3),'Wh/㎡'],['充电次数',charges,'次'],['充电 / 往返桩',F(charges*charge*60)+' / '+F(travel*60),'min'],['任务总历时',F(total*60),'min'],['作业电量 / 含往返总放电',F(energy)+' / '+F(energy+travel*Ir),'Ah'],['含往返总放电能量',F((energy+travel*Ir)*U),'Wh']];
+let cards=[['工作时间',F(work*60,1)+' min','含回充总历时 '+F(total,2)+' h'],['作业耗电',F(energy*U,1)+' Wh','回充 '+charges+' 次'],['有效切割面积',F(eff,1)+' ㎡','覆盖率 '+F(eff/A*100)+'%'],['平均沿边残宽',F(avg,1)+' mm','按边界长度加权']];
+function block(title,head,list){data.push([title],head.split('|'),...list);return '<h3>'+title+'</h3>'+table(head,list)}
+data.push(['参数','数值','单位'],...all.map(([id,label,v,u])=>[label,p[id],u]))
+function dimensionLayer(){
+let svg='';
+function line(x,y,a,b,style=''){svg+='<path d="M'+x+' '+y+'L'+a+' '+b+'" '+style+'/>'}
+function label(x,y,txt,angle=0,size=.46){
+let width=Array.from(txt).reduce((a,c)=>a+(c.charCodeAt(0)>255?1:.59),0)*size+.28;
+svg+='<g transform="translate('+x+' '+y+') rotate('+angle+')" stroke="none"><rect x="'+(-width/2)+'" y="'+(-size*.79)+'" width="'+width+'" height="'+(size*1.58)+'" rx=".12" fill="white" fill-opacity=".97"/><text text-anchor="middle" y="'+size*.35+'" fill="#102942" font-family="Arial, Microsoft YaHei, sans-serif" font-size="'+size+'" font-weight="700">'+txt+'</text></g>'}
+function dim(x,y,a,b,txt){
+let vert=x===a,dir=vert?90:0;line(x,y,a,b);
+for(let [u,v,rot] of [[x,y,dir],[a,b,dir+180]])svg+='<path d="M0 0L.33 -.105V.105Z" fill="#223c55" stroke="none" transform="translate('+u+' '+v+') rotate('+rot+')"/>';
+label((x+a)/2,(y+b)/2,txt,vert?-90:0)}
+let m=t=>F(t*z)+' m';
+line(0,-.15,0,-1.45);line(25,5,25,-1.45);dim(0,-1.1,25,-1.1,m(25));
+line(-.12,0,-2.93,0);line(-.12,21.5,-2.93,21.5);dim(-2.52,0,-2.52,21.5,m(21.5));
+for(let t of [0,8,15,25])line(t,21.65,t,24.1)
+dim(0,23.75,8,23.75,m(8));dim(8,23.75,15,23.75,m(7));dim(15,23.75,25,23.75,m(10));
+line(8,21.5,15,21.5,'stroke-dasharray=".12 .12"');dim(13.6,16.5,13.6,21.5,m(5));
+line(2,21.65,2,22.6);line(5,21.65,5,22.6);line(2,22.3,5,22.3);line(5,22.3,5.6,22.3);label(6.15,22.3,'墙 '+m(3),0,.41)
+line(23.5355,1.4645,24.75,.25);line(24.75,.25,26,.25);label(26.18,.25,'R '+m(5),0,.43);
+for(let [i,[x,y]] of obs.entries()){
+let u=x/z,v=21.5-y/z;
+let side=i?-1:1;line(u-.35,v+side*.35,u-1.32,v+side*1.48,'stroke="white" stroke-width=".15"');line(u-.35,v+side*.35,u-1.32,v+side*1.48);label(u-1.18,v+side*1.68,(i?'硬':'软')+' Ø'+m(1),0,.45)}
+return svg}
+$('out').innerHTML='<div class="summary">'+cards.map(([a,b,c])=>'<div class="kpi"><div class="name">'+a+'</div><strong>'+b+'</strong><div class="sub">'+c+'</div></div>').join('')+'</div><h3>场地与路线　'+F(L)+' × '+F(H)+' m　·　'+F(z,4)+' 倍</h3>'+
+`<div class="toolbar">
+<label><input id="showdimensions" type="checkbox" checked onchange="document.querySelectorAll('.layer-dimensions').forEach(e=>e.style.display=this.checked?'':'none')"><i style="--sw:#223c55;border-top-style:solid"></i>尺寸标注</label><label><input id="showedges" type="checkbox" checked onchange="document.querySelectorAll('.layer-edges').forEach(e=>e.style.display=this.checked?'':'none')"><i style="--sw:#00764c;border-top-style:solid"></i>沿边</label><label><input id="showmow" type="checkbox" checked onchange="document.querySelectorAll('.layer-mow').forEach(e=>e.style.display=this.checked?'':'none')"><i style="--sw:#0061c8;border-top-style:solid"></i>直行 ${n} 行</label><label><input id="showuturn" type="checkbox" checked onchange="document.querySelectorAll('.layer-uturn').forEach(e=>e.style.display=this.checked?'':'none')"><i style="--sw:#d10090;border-top-style:solid"></i>掉头 ${n-1} 次</label><label><input id="showbypass" type="checkbox" checked onchange="document.querySelectorAll('.layer-bypass').forEach(e=>e.style.display=this.checked?'':'none')"><i style="--sw:#ed5900;border-top-style:solid"></i>绕行 ${count} 次</label><label><input id="showconnect" type="checkbox" checked onchange="document.querySelectorAll('.layer-connect').forEach(e=>e.style.display=this.checked?'':'none')"><i style="--sw:#6221cb;border-top-style:dotted"></i>转场</label><label><input id="showcharging" type="checkbox" checked onchange="document.querySelectorAll('.layer-charging').forEach(e=>e.style.display=this.checked?'':'none')"><i style="--sw:#d50027;border-top-style:dashed"></i>回充 ${charges} 次</label><label><input id="showfinished" type="checkbox" checked onchange="document.querySelectorAll('.layer-finished').forEach(e=>e.style.display=this.checked?'':'none')"><i style="--sw:#101b30;border-top-style:solid"></i>完工回桩</label></div><div class="toolbar"><select aria-label="选择回桩轨迹" onchange="document.querySelectorAll('.run').forEach(el=>el.style.display=!this.value||el.dataset.i===this.value?'':'none')"><option value="">全部回桩轨迹</option>${options}</select>
+<select aria-label="放大路线" onchange="$('zoomCanvas').style.width=this.value==100?'':this.value+'%'"><option value="100">全图</option><option value="250">放大 2.5 倍</option><option value="600">放大 6 倍</option><option value="1200">放大 12 倍</option></select></div>
+<div class="viewport"><div id="zoomCanvas"><svg id="map" viewBox="-3.4 -2 31.5 26.6" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="割草作业及回桩轨迹"><rect x="-3.4" y="-2" width="31.5" height="26.6" fill="white"/><g transform="translate(0 21.5) scale(${1/z} ${-1/z})" stroke-width="${.055*z}" fill="none" stroke="#00764c" stroke-linejoin="round">
+<path d="${outline(0)}" fill="white" stroke="#193a52"/>
+<g class="layer-mow"><path d="${lines}" stroke="#4398dd" stroke-width="${Math.min(.017*z,delta*.22)}"/><path d="${boldLines}" stroke="#0061c8" stroke-width="${Math.min(.048*z,delta*.68)}"/></g>
+<g class="layer-edges">${paths}</g>
+<path class="layer-bypass" d="${arc}" stroke="#ed5900" stroke-width="${.085*z}"/>
+<path class="layer-uturn" d="${turns}" stroke="#d10090" stroke-width="${Math.min(.082*z,delta*.86)}" stroke-linecap="round"/>
+<g class="layer-connect"><path d="${links}" stroke="white" stroke-width="${.21*z}"/><path d="${links}" stroke="#6221cb" stroke-width="${.127*z}" stroke-linecap="round" stroke-dasharray="${.08*z} ${.21*z}"/></g>
+<path d="M${2*z} 0h${3*z}" stroke="#182b44" stroke-width="${.25*z}"/><g id="back">${returns}</g></g>
+<rect x="-1.67" y="10.25" width="1.76" height="1" rx=".15" fill="#193a52"/><text x="-.79" y="10.95" font-size=".56" text-anchor="middle" fill="white">桩</text><g class="layer-dimensions" stroke="#223c55" fill="none" stroke-width=".038">${dimensionLayer()}</g></svg></div></div>
+<div class="legend">蓝色直行线每 10 行加深一次，所有路径均保留。橙黄圆为软障碍物，深灰圆为硬障碍物。红点表示回充断点，离桩原路复工。勾选上方图例可切换各图层。<br>图中尺寸单位为米，R 表示半径，Ø 表示直径。示意桩位于左侧中点，往返时间与电耗按单程 ${d} m 计算。回桩次数含末次完工回桩。</div>`+
+block('作业分解','作业阶段|数量|路程 m|时间 min|占比 %|耗电 Wh|新增 ㎡',rows)+
+block('沿边残留估算','边界|长度 m|残宽 mm|未割面积 ㎡',widths)+
+block('场地与效率','指标|估算值|单位',stats)+
+block('电池周期','作业段|工作 min|累计 min|新增 ㎡|作业 Wh|充电 min|回桩起点 x / y (m)',cycles);
+base=[work*60,energy*U,eff,g*1000,g*1000,j*1000,l*1000];last=A;
+try{localStorage.setItem('field27_v22',JSON.stringify(p))}catch{}
+measure()
+}
+let labels=['总历时 min','充电 min','往返桩 min','其他暂停 min','作业耗电 Wh','未割面积 ㎡','外边界 mm','刚性墙 mm','软障碍物 mm','硬障碍物 mm'];
+$('fields').innerHTML=labels.map((s,i)=>'<label>'+s+'<input id="m'+i+'" placeholder="'+(i<6?'待录入':'如 45, 50')+'" oninput="measure()"></label>').join('')
+let bound;
+function clearTest(){labels.forEach((_,i)=>$('m'+i).value='');bound=null;measure()}
+function measure(){
+record=[];let el=$('actual');if(!base)return;
+let raw=labels.map((_,i)=>$('m'+i).value.trim());
+if(raw.every(v=>!v)){bound=null;el.innerHTML='<p>尚无实测数据。无充电或暂停时填 0。</p>';return}
+if(bound==null)bound=last;
+if(bound!==last){el.innerHTML='<p>当前记录属于 '+bound+' ㎡，已暂停对比。请切回原面积导出或清空记录。</p>';return}
+let vals=raw.map((s,i)=>{if(!s)return null;let a=s.split(/[，,、\s]+/);if(i<6&&a.length>1||a.some(x=>!/^\d*\.?\d+$/.test(x)||!Number.isFinite(+x)))return NaN;return a.reduce((v,x)=>v+Number(x),0)/a.length});
+let t=vals.slice(0,4).includes(null)?null:vals[0]-vals[1]-vals[2]-vals[3];
+if(vals.some(Number.isNaN)||t!==null&&t<=0||vals[5]>last){el.innerHTML='<p>请检查读数、各项时间及漏割面积。仅填写非负数。</p>';return}
+let ar=vals[5]==null?null:last-vals[5],names=['工作时间 min','作业耗电 Wh','有效面积 ㎡',...labels.slice(6)],rows=[t,vals[4],ar,...vals.slice(6)].map((x,i)=>[names[i],F(base[i]),x==null?'—':F(x),x==null?'—':F(x-base[i])]);
+record=[['实测原始数据'],...labels.map((s,i)=>[s,raw[i]]),['项目','估算','实测','实测减估算'],...rows];el.innerHTML=table('项目|估算|实测|实测减估算',rows)
+}
+function exportCSV(){
+if(!data.length)return alert('请先修正计算参数')
+if(!record.length&&bound!=null)return alert('实测数据有误或场地面积不匹配，请检查后导出。')
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[...data,...record].map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Mower_'+last+'m2.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+buildInputs();calculate()
+</script></body></html>
